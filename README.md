@@ -2,6 +2,8 @@
 
 CSC337 Lab Final. **Muaaz Tasawar, FA23-BCS-050**, variant 0 (lab equipment / loan).
 
+**Live site:** https://csc337-lab-final.vercel.app ([health check](https://csc337-lab-final.vercel.app/api/health))
+
 A workshop shadow board shows what is missing at a glance: each tool hangs over its painted outline. This app does that for lab equipment. Units on loan leave an empty silhouette.
 
 - **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS, TanStack Query, NextAuth, pino
@@ -46,7 +48,7 @@ Sample output is in [evidence/logs.txt](evidence/logs.txt).
 
 ## Deploy
 
-1. **API on Render:** New > Blueprint, pick this repository. [`render.yaml`](render.yaml) builds `backend/Dockerfile` and generates `JWT_SECRET`.
+1. **API on Render:** New > Web Service > Public Git Repository, and paste this repository's URL. Set Language to Docker, Root Directory to `backend` and Instance Type to Free. Add `APP_ENV=production` and a generated `JWT_SECRET`. ([`render.yaml`](render.yaml) describes the same service as a Blueprint, but Render asks for a card to use Blueprints.)
 2. **App on Vercel:** import this repository, then add these under Settings > Environment Variables and deploy:
 
 | Variable | Value |
