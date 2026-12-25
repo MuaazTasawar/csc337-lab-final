@@ -75,18 +75,7 @@ In a workshop, every tool hangs over its painted outline, so a missing one is ob
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    B["Browser<br/>React + TanStack Query"]
-    subgraph N["Next.js app"]
-        P["proxy.ts<br/>correlation ID, redirects"]
-        H["Pages and Route Handlers<br/>role check"]
-        P --> H
-    end
-    A["Rust API<br/>token and role check,<br/>loan rules, in-memory store"]
-    B -->|session cookie| P
-    H -->|access token| A
-```
+<img src="docs/architecture.png" alt="The browser calls proxy.ts, then pages and Route Handlers, then lib/api.ts, which calls the Rust API">
 
 The browser only talks to the Next.js app. Route Handlers add the access token and call the API.
 
@@ -117,6 +106,7 @@ The browser only talks to the Next.js app. Route Handlers add the access token a
 ├── tests/
 │   ├── unit/           Jest and React Testing Library
 │   └── e2e/            Playwright
+├── docs/               Architecture diagram
 ├── evidence/           Test output, logs and screenshots
 └── DECISIONS.md        Why each page is rendered the way it is
 ```
@@ -185,17 +175,11 @@ Base path: `/api/v1`
 
 A loan only moves forward:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> pending
-    pending --> confirmed
-    confirmed --> completed
-    pending --> cancelled
-    confirmed --> cancelled
-    completed --> [*]
-    cancelled --> [*]
-```
+| From | Can become |
+|---|---|
+| `pending` | `confirmed` or `cancelled` |
+| `confirmed` | `completed` or `cancelled` |
+| `completed`, `cancelled` | Nothing. These are final |
 
 Completing or cancelling a loan returns its units to stock.
 
