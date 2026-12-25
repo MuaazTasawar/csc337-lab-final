@@ -1,0 +1,42 @@
+Structured logs with a correlation ID. Muaaz Tasawar, FA23-BCS-050
+Captured 2026-12-25 13:49 +0500 from the production build running locally.
+
+--- 1. One request, every log line shares its ID ---
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-050" http://localhost:3200/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-050
+{"status":"ok","uptime":2,"timestamp":"2026-12-25T08:49:00.716Z","dependencies":{"api":"up"}}
+
+Next.js log (pino):
+{"level":"info","time":"2026-12-25T08:49:00.609Z","service":"web","correlationId":"exam-FA23-BCS-050","method":"GET","path":"/api/health","msg":"request received"}
+{"level":"info","time":"2026-12-25T08:49:00.715Z","service":"web","correlationId":"exam-FA23-BCS-050","method":"GET","path":"/api/health","dependency":"api","state":"up","ms":58,"msg":"dependency checked"}
+{"level":"info","time":"2026-12-25T08:49:00.716Z","service":"web","correlationId":"exam-FA23-BCS-050","method":"GET","path":"/api/health","status":200,"ms":60,"msg":"request completed"}
+
+Rust API log, same ID passed on:
+{"timestamp":"2026-12-25T08:49:00.700118Z","level":"INFO","message":"api request","correlationId":"exam-FA23-BCS-050","method":"GET","path":"/health","status":200,"ms":0}
+
+--- 2. A page request that calls the API ---
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-050-list" "http://localhost:3200/resources?q=raspberry"
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-050-list
+
+Next.js log (pino):
+{"level":"info","time":"2026-12-25T08:49:00.838Z","service":"web","correlationId":"exam-FA23-BCS-050-list","method":"GET","path":"/resources","msg":"request received"}
+{"level":"info","time":"2026-12-25T08:49:01.131Z","service":"web","correlationId":"exam-FA23-BCS-050-list","method":"GET","path":"/resources?page=1&limit=6&q=raspberry","status":200,"ms":193,"msg":"api call"}
+
+Rust API log, same ID passed on:
+{"timestamp":"2026-12-25T08:49:00.945955Z","level":"INFO","message":"api request","correlationId":"exam-FA23-BCS-050-list","method":"GET","path":"/api/v1/resources","status":200,"ms":0}
+
+--- 3. The same health check with the API stopped ---
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-050-down" http://localhost:3200/api/health
+HTTP/1.1 503 Service Unavailable
+x-correlation-id: exam-FA23-BCS-050-down
+{"status":"degraded","uptime":4,"timestamp":"2026-12-25T08:49:02.406Z","dependencies":{"api":"down"}}
+
+Next.js log (pino):
+{"level":"info","time":"2026-12-25T08:49:02.394Z","service":"web","correlationId":"exam-FA23-BCS-050-down","method":"GET","path":"/api/health","msg":"request received"}
+{"level":"error","time":"2026-12-25T08:49:02.405Z","service":"web","correlationId":"exam-FA23-BCS-050-down","method":"GET","path":"/api/health","dependency":"api","state":"down","ms":6,"msg":"dependency checked"}
+{"level":"info","time":"2026-12-25T08:49:02.407Z","service":"web","correlationId":"exam-FA23-BCS-050-down","method":"GET","path":"/api/health","status":503,"ms":8,"msg":"request completed"}

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #14130f);
+  --panel: light-dark(#f4f3ef, #201e18);
+  --ink: light-dark(#17150f, #f6f3ea);
+  --muted: light-dark(#5d594d, #b3ad9c);
+  --line: light-dark(#d9d6cc, #3a372d);
+  --alert: light-dark(#c42410, #ff8a75);
+  --alert-soft: light-dark(#fdeae6, #3a1712);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --font-sans: var(--font-archivo), "Arial", sans-serif;
+}
+
+/* The painted board looks the same in both themes, like the real thing. */
+@theme {
+  --color-board: #ffc91f;
+  --color-board-deep: #f2b500;
+  --color-shadow: #d79c00;
+  --color-black: #17150f;
+  --color-signal: #d92d14;
+}
+
+@layer base {
+  body { background: var(--paper); color: var(--ink); }
+  h1, h2, h3 { font-stretch: 118%; font-weight: 750; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .on-board :focus-visible { outline-color: var(--color-black); }
+}
+
+@utility board {
+  color: var(--color-black);
+  background-color: var(--color-board);
+  background-image: radial-gradient(circle at 50% 42%, #a87900 0 2.200px, #ffe28a 2.600px 3.200px, transparent 3.600px);
+  background-size: 32px 32px;
+  background-position: center top;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 650;
+  background: var(--ink);
+  color: var(--paper);
+  transition: transform 0.15s, opacity 0.15s;
+  &:hover:not(:disabled) { transform: translateY(-2px); }
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { opacity: 0.55; }
+}
+/* Black on the yellow board in both themes. */
+@utility btn-board { background: var(--color-black); color: #fff; }
+@utility btn-line { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+
+@utility field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  &:hover { border-color: var(--muted); }
+  &[aria-invalid="true"] { border-color: var(--alert); }
+}
+
+/* A printed label plate screwed to the board */
+@utility plate {
+  background: #fff;
+  color: var(--color-black);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #a87900, 0 8px 18px -8px rgb(80 55 0 / 0.45);
+}
+
+/* Outside the layers so it beats the utility: pegs must not show through a button. */
+.board .btn-line { background: var(--color-board); }
+
+/* ---------- tools on the board ---------- */
+.tool-lift { transform-origin: 50% 0; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.25s; }
+.group:hover .tool-lift { transform: translateY(-7px) rotate(-2deg); }
+.tool-gone { opacity: 0; transform: translateY(-46px) rotate(9deg); }
+.group:hover .tool-gone { transform: translateY(-46px) rotate(9deg); }
+
+/* ---------- loan tags ---------- */
+.tag { position: relative; clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); border-radius: 0 8px 8px 0; }
+.tag-new { animation: tag-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 14px 50%; }
+@keyframes tag-in { from { transform: rotate(-7deg) translateY(-28px); opacity: 0; } }
+
+.hang { animation: hang 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 50% 0; }
+@keyframes hang { from { transform: translateY(-14px) rotate(-7deg); } }
+
+.shimmer { animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
