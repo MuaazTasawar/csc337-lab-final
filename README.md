@@ -48,12 +48,16 @@ Sample output is in [evidence/logs.txt](evidence/logs.txt).
 
 ## Deploy
 
-1. **API on Render:** New > Web Service > Public Git Repository, and paste this repository's URL. Set Language to Docker, Root Directory to `backend` and Instance Type to Free. Add `APP_ENV=production` and a generated `JWT_SECRET`. ([`render.yaml`](render.yaml) describes the same service as a Blueprint, but Render asks for a card to use Blueprints.)
-2. **App on Vercel:** import this repository, then add these under Settings > Environment Variables and deploy:
+Both parts run on Vercel as two projects made from this repository.
+
+1. **API** (`csc337-lab-api`): Root Directory `backend`. The Rust API runs as a Vercel Function through [`backend/api/index.rs`](backend/api/index.rs). Set `APP_ENV=production` and `JWT_SECRET` (output of `openssl rand -base64 32`).
+2. **App** (`csc337-lab-final`): Root Directory is the repository root. Set these under Settings > Environment Variables:
 
 | Variable | Value |
 |---|---|
-| `API_BASE_URL` | the Render URL, without a trailing slash |
+| `API_BASE_URL` | the API's URL, without a trailing slash |
 | `NEXTAUTH_SECRET` | output of `openssl rand -base64 32` |
 
-Render's free plan puts the API to sleep after 15 idle minutes. The first request then takes up to a minute, and `/api/health` correctly says 503 until it wakes. Open the API's `/health` URL before a demo. Loans are kept in memory, so they are cleared when it sleeps.
+Or run `npx vercel deploy --prod` in `backend/`, then in the root folder.
+
+**Known limit:** loans are kept in memory. They are cleared when Vercel stops an idle API or a new version is deployed. Under heavy traffic Vercel can also run two copies of the API, and each copy has its own loans. A real deployment needs a shared database. [`backend/Dockerfile`](backend/Dockerfile) and [`render.yaml`](render.yaml) run the API as one long-lived server instead, which avoids the second problem.

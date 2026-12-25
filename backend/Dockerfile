@@ -2,7 +2,8 @@ FROM rust:1-slim AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
-RUN cargo build --release --locked
+COPY api ./api
+RUN cargo build --release --locked --bin labloan-api
 
 FROM debian:stable-slim
 RUN useradd --system app

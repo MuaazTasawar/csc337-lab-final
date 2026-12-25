@@ -2,7 +2,7 @@ mod error;
 mod seed;
 pub mod store;
 
-use std::{sync::Arc, time::Instant};
+use std::{env, sync::Arc, time::Instant};
 
 use axum::{
     Json, Router,
@@ -16,6 +16,7 @@ use chrono::Utc;
 use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use tracing_subscriber::EnvFilter;
 
 use error::ApiError;
 use store::{Role, Status, Store};
@@ -35,7 +36,28 @@ struct Shared {
     started: Instant,
 }
 
+/// One JSON object per line on stdout.
+pub fn init_logging() {
+    tracing_subscriber::fmt()
+        .json()
+        .flatten_event(true)
+        .with_target(false)
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .init();
+}
+
 impl AppState {
+    pub fn from_env() -> Self {
+        let production = env::var("APP_ENV").is_ok_and(|v| v == "production");
+        let secret = match env::var("JWT_SECRET") {
+            Ok(s) if !s.is_empty() => s,
+            // Never fall back to a known secret in production.
+            _ if production => panic!("JWT_SECRET must be set in production"),
+            _ => "dev-only-secret".to_owned(),
+        };
+        Self::seeded(&secret)
+    }
+
     pub fn seeded(secret: &str) -> Self {
         let store = Store::seeded();
         let dummy_hash = store.user_by_username("student1").map(|u| u.password_hash).unwrap_or_default();
