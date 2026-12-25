@@ -54,16 +54,16 @@ In a workshop, every tool hangs over its painted outline, so a missing one is ob
 
 <table>
   <tr>
-    <td width="50%"><img src="evidence/screenshots/02-equipment-list.png" alt="Equipment list with search and page numbers"><br><b>Equipment list</b> with search and pagination</td>
-    <td width="50%"><img src="evidence/screenshots/03-equipment-detail.png" alt="Raspberry Pi 4 detail page showing 1 of 3 available"><br><b>Detail page.</b> Empty outlines are units on loan</td>
+    <td width="50%" valign="top"><img src="evidence/screenshots/02-equipment-list.png" alt="Equipment list with search and page numbers"><br><b>Equipment list</b> with search and pagination</td>
+    <td width="50%" valign="top"><img src="evidence/screenshots/03-equipment-detail.png" alt="Raspberry Pi 4 detail page showing 1 of 3 available"><br><b>Detail page.</b> Empty outlines are units on loan</td>
   </tr>
   <tr>
-    <td><img src="evidence/screenshots/06-dashboard-409.png" alt="Student dashboard with a red message saying not enough units are left"><br><b>Student dashboard</b> after the API refused a loan</td>
-    <td><img src="evidence/screenshots/07-staff-desk.png" alt="Staff desk with loans to approve, out on loan and closed"><br><b>Staff desk</b></td>
+    <td valign="top"><img src="evidence/screenshots/06-dashboard-409.png" alt="Student dashboard with a red message saying not enough units are left"><br><b>Student dashboard</b> after the API refused a loan</td>
+    <td valign="top"><img src="evidence/screenshots/07-staff-desk.png" alt="Staff desk with loans to approve, out on loan and closed"><br><b>Staff desk</b></td>
   </tr>
   <tr>
-    <td><img src="evidence/screenshots/05-login.png" alt="Sign in page"><br><b>Sign in</b></td>
-    <td><img src="evidence/screenshots/04-custom-404.png" alt="Custom 404 page reading: Nothing hangs on this hook"><br><b>Custom 404 page</b></td>
+    <td valign="top"><img src="evidence/screenshots/05-login.png" alt="Sign in page"><br><b>Sign in</b></td>
+    <td valign="top"><img src="evidence/screenshots/04-custom-404.png" alt="Custom 404 page reading: Nothing hangs on this hook"><br><b>Custom 404 page</b></td>
   </tr>
 </table>
 
@@ -83,11 +83,7 @@ flowchart LR
         H["Pages and Route Handlers<br/>role check"]
         P --> H
     end
-    subgraph R["Rust API"]
-        A["axum<br/>token and role check"]
-        S[("In-memory store")]
-        A --> S
-    end
+    A["Rust API<br/>token and role check,<br/>loan rules, in-memory store"]
     B -->|session cookie| P
     H -->|access token| A
 ```
